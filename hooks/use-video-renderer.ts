@@ -389,8 +389,7 @@ export function useVideoRenderer(
 
       const inputArgs: string[] = [];
       for (let i = 0; i < states.length; i += 1) {
-        const visualState = states[i];
-        const holdSeconds = Math.max(0.001, visualState.end - visualState.start);
+        const holdSeconds = Math.max(0.001, states[i].end - states[i].start);
         inputArgs.push(
           "-framerate",
           String(settings.frameRate),
@@ -431,10 +430,6 @@ export function useVideoRenderer(
             filterGraph,
             "-map",
             "[outv]",
-            "-map_metadata",
-            "-1",
-            "-fflags",
-            "+bitexact",
             "-pix_fmt",
             "yuva420p",
             "-c:v",
@@ -442,9 +437,7 @@ export function useVideoRenderer(
             "-auto-alt-ref",
             "0",
             "-b:v",
-            "0",
-            "-crf",
-            "30",
+            "2000k",
             "-deadline",
             "good",
             "-cpu-used",
@@ -533,7 +526,13 @@ export function useVideoRenderer(
         imageProgress: null,
         encodingProgress: null,
       }));
-      if (cancelled) setIsCancelling(false);
+      if (cancelled) {
+        setIsCancelling(false);
+      } else {
+        workerRef.current?.terminate();
+        workerRef.current = null;
+        workerLoadingRef.current = null;
+      }
     } finally {
       renderingRef.current = false;
     }

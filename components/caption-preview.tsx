@@ -112,38 +112,40 @@ export function CaptionPreview({
                     : "bottom-[12%]"
               }`}
             >
-              <span
-                className="inline-flex max-w-full flex-wrap justify-center gap-x-[0.3em] gap-y-1 text-center leading-[1.25] shadow-sm"
-                style={{
-                  fontFamily: `${settings.fontFamily}, sans-serif`,
-                  fontWeight: settings.fontWeight,
-                  fontSize: `${settings.fontSize}px`,
-                  padding: `${settings.backgroundPadding}px`,
-                  borderRadius: `${settings.backgroundRadius}px`,
-                  backgroundColor: "rgba(12, 14, 18, 0.76)",
-                }}
-              >
-                {visibleEntries.map((entry, index) => {
-                  const isActive = groupStart + index === activeWordIndex;
-                  return (
-                    <span
-                      key={`${entry.index}-${entry.start}-${index}`}
-                      style={{
-                        color: isActive
-                          ? settings.activeWordColor
-                          : settings.textColor,
-                        backgroundColor: isActive
-                          ? settings.activeWordBackgroundColor
-                          : "transparent",
-                        borderRadius: `${Math.max(1, settings.backgroundRadius - 1)}px`,
-                        paddingInline: isActive ? "0.12em" : undefined,
-                      }}
-                    >
-                      {entry.text}
-                    </span>
-                  );
-                })}
-              </span>
+              {visibleEntries.length > 0 && (
+                <span
+                  className="inline-flex max-w-full flex-wrap justify-center gap-x-[0.3em] gap-y-1 text-center leading-[1.25] shadow-sm"
+                  style={{
+                    fontFamily: `${settings.fontFamily}, sans-serif`,
+                    fontWeight: settings.fontWeight,
+                    fontSize: `${settings.fontSize}px`,
+                    padding: `${settings.backgroundPadding}px`,
+                    borderRadius: `${settings.backgroundRadius}px`,
+                    backgroundColor: "rgba(12, 14, 18, 0.76)",
+                  }}
+                >
+                  {visibleEntries.map((entry, index) => {
+                    const isActive = groupStart + index === activeWordIndex;
+                    return (
+                      <span
+                        key={`${entry.index}-${entry.start}-${index}`}
+                        style={{
+                          color: isActive
+                            ? settings.activeWordColor
+                            : settings.textColor,
+                          backgroundColor: isActive
+                            ? settings.activeWordBackgroundColor
+                            : "transparent",
+                          borderRadius: `${Math.max(1, settings.backgroundRadius - 1)}px`,
+                          paddingInline: isActive ? "0.12em" : undefined,
+                        }}
+                      >
+                        {entry.text}
+                      </span>
+                    );
+                  })}
+                </span>
+              )}
             </div>
           </div>
         </div>

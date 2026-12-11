@@ -20,6 +20,27 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Rendering
+
+Caption Maker renders transparent caption videos in two ways:
+
+- **Local rendering** — draws the caption frames in the browser and encodes a
+  transparent WebM with FFmpeg.wasm. No server is required.
+- **Cloud rendering** — sends the SRT and caption settings to a remote renderer
+  API and downloads a transparent ProRes 4444 MOV.
+
+### Configure cloud rendering
+
+Set the renderer API base URL in `.env.local` (see `.env.example`):
+
+```bash
+NEXT_PUBLIC_RENDERER_API_URL=https://your-renderer.example.com
+```
+
+`NEXT_PUBLIC_*` variables are inlined into the browser bundle at build time, so
+restart `npm run dev` after changing it. When the variable is unset, the cloud
+mode is shown but disabled with a setup hint.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

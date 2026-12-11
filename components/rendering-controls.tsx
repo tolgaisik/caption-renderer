@@ -13,11 +13,13 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import type { CloudRendererController } from "@/hooks/use-cloud-renderer";
 import type { VideoRendererController } from "@/hooks/use-video-renderer";
 import { formatDuration, formatFileSize } from "@/lib/audio-processing";
 import { renderStageSequence } from "@/lib/video-render-types";
 import type { RenderStage } from "@/lib/video-render-types";
 import { Button } from "@/components/ui/button";
+import { CloudRenderingBody } from "@/components/cloud-rendering-controls";
 
 export type RenderingMode = "local" | "cloud";
 
@@ -25,7 +27,9 @@ type RenderingControlsProps = {
   mode: RenderingMode;
   onModeChange: (mode: RenderingMode) => void;
   renderer: VideoRendererController;
+  cloudRenderer: CloudRendererController;
   onRender: () => void;
+  onCloudRender: () => void;
   hasCaptions: boolean;
   srtError: string | null;
 };
@@ -43,7 +47,7 @@ const modes = [
     label: "Cloud rendering",
     description: "Process the video using a remote server.",
     Icon: Cloud,
-    available: false,
+    available: true,
   },
 ] as const;
 
@@ -66,7 +70,9 @@ export function RenderingControls({
   mode,
   onModeChange,
   renderer,
+  cloudRenderer,
   onRender,
+  onCloudRender,
   hasCaptions,
   srtError,
 }: RenderingControlsProps) {
@@ -90,29 +96,30 @@ export function RenderingControls({
 
   const disabledReason = renderer.isRendering
     ? "A render is already in progress."
-    : mode !== "local"
-      ? "Cloud rendering is not implemented yet."
-      : !hasCaptions
-        ? "Add word-level captions before rendering."
-        : srtError
-          ? "Fix the SRT validation issues before rendering."
-          : null;
+    : !hasCaptions
+      ? "Add word-level captions before rendering."
+      : srtError
+        ? "Fix the SRT validation issues before rendering."
+        : null;
   const canRender = disabledReason === null;
 
-  return (
-    <div className="space-y-4">
+  const modeSelector = (
+    <>
       <p className="text-xs text-[#737780] dark:text-[#9b9fa7]">
         Choose where your video will be processed.
       </p>
       <div className="grid gap-3 sm:grid-cols-2" aria-label="Rendering mode">
         {modes.map(({ id, label, description, Icon, available }) => {
           const selected = mode === id;
+          const isModeBusy =
+            id === "cloud" ? cloudRenderer.isRendering : renderer.isRendering;
+          const notConfigured = id === "cloud" && !cloudRenderer.configured;
           return (
             <button
               type="button"
               key={id}
               aria-pressed={selected}
-              disabled={!available || renderer.isRendering}
+              disabled={!available || isModeBusy}
               onClick={() => available && onModeChange(id)}
               className={`flex min-h-[82px] items-start gap-3 rounded-md border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed ${
                 selected
@@ -127,9 +134,9 @@ export function RenderingControls({
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {label}
-                  {!available && (
+                  {notConfigured && (
                     <span className="rounded border border-[#e0e2e6] px-1.5 py-0.5 text-[10px] font-normal uppercase tracking-[0.06em] text-[#7b8088] dark:border-[#3c4047] dark:text-[#a3a8b0]">
-                      Not implemented
+                      Not configured
                     </span>
                   )}
                 </span>
@@ -141,6 +148,26 @@ export function RenderingControls({
           );
         })}
       </div>
+    </>
+  );
+
+  if (mode === "cloud") {
+    return (
+      <div className="space-y-4">
+        {modeSelector}
+        <CloudRenderingBody
+          renderer={cloudRenderer}
+          onRender={onCloudRender}
+          hasCaptions={hasCaptions}
+          srtError={srtError}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {modeSelector}
 
       {renderer.warnings.length > 0 && (
         <div
