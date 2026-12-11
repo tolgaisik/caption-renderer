@@ -1,7 +1,7 @@
 "use client";
 
 import { Pause, Play, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDuration } from "@/lib/audio-processing";
 import type { CaptionSettings } from "@/lib/caption-settings";
 import type { SrtEntry } from "@/lib/srt";
@@ -10,9 +10,15 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 type CaptionPreviewProps = {
   settings: CaptionSettings;
   entries: SrtEntry[];
+  onPreviewWidthChange?: (width: number) => void;
 };
 
-export function CaptionPreview({ settings, entries }: CaptionPreviewProps) {
+export function CaptionPreview({
+  settings,
+  entries,
+  onPreviewWidthChange,
+}: CaptionPreviewProps) {
+  const previewBoxRef = useRef<HTMLDivElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const duration = Math.max(
@@ -33,6 +39,17 @@ export function CaptionPreview({ settings, entries }: CaptionPreviewProps) {
       ? []
       : entries.slice(groupStart, groupStart + settings.wordsPerCaption);
   const isPortrait = settings.resolution === "1080x1920";
+
+  useEffect(() => {
+    const element = previewBoxRef.current;
+    if (!element || !onPreviewWidthChange) return;
+    const observer = new ResizeObserver((observed) => {
+      const entry = observed[0];
+      if (entry) onPreviewWidthChange(entry.contentRect.width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [onPreviewWidthChange]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -70,6 +87,7 @@ export function CaptionPreview({ settings, entries }: CaptionPreviewProps) {
           }}
         >
           <div
+            ref={previewBoxRef}
             role="img"
             aria-label={`Transparent ${isPortrait ? "portrait" : "landscape"} video preview`}
             className="checkerboard relative w-full overflow-hidden border border-[#e3e5e8] dark:border-[#34383e]"

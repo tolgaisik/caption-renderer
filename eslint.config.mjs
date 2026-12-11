@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party static assets served from public/:
+    "public/**",
   ]),
 ]);
 

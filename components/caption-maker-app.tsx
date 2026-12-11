@@ -28,6 +28,7 @@ import {
   useTranscription,
   type TranscriptionStage,
 } from "@/hooks/use-transcription";
+import { useVideoRenderer } from "@/hooks/use-video-renderer";
 import type { TranscriptionLanguage } from "@/lib/transcription-protocol";
 
 const initialSrt =
@@ -74,10 +75,12 @@ export function CaptionMakerApp() {
   const [language, setLanguage] = useState<TranscriptionLanguage>("auto");
   const [renderingMode, setRenderingMode] = useState<RenderingMode>("local");
   const [editorNotice, setEditorNotice] = useState<string | null>(null);
+  const [previewWidth, setPreviewWidth] = useState<number>(0);
   const audioUrlRef = useRef<string | null>(null);
   const transcription = useTranscription();
   const srtValidation = useMemo(() => validateSrtContent(srtText), [srtText]);
   const srtEntries = useMemo(() => parseSrtContent(srtText).entries, [srtText]);
+  const renderer = useVideoRenderer(settings, srtEntries, previewWidth);
   const activeStageIndex = transcriptionStages.findIndex(
     (stage) => stage.id === transcription.stage,
   );
@@ -316,7 +319,7 @@ export function CaptionMakerApp() {
                             {completed ? (
                               <Check
                                 aria-hidden="true"
-                                className="size-3.5 shrink-0"
+                                className="size-3.5 shrink-0 flex"
                               />
                             ) : current ? (
                               <LoaderCircle
@@ -450,12 +453,24 @@ export function CaptionMakerApp() {
             settings={settings}
             onChange={updateSetting}
           />
-          <CaptionPreview settings={settings} entries={srtEntries} />
+          <CaptionPreview
+            settings={settings}
+            entries={srtEntries}
+            onPreviewWidthChange={setPreviewWidth}
+          />
         </section>
 
         <RenderingControls
           mode={renderingMode}
           onModeChange={setRenderingMode}
+          renderer={renderer}
+          onRender={() => void renderer.render()}
+          hasCaptions={srtEntries.length > 0}
+          srtError={
+            srtValidation.valid
+              ? null
+              : (srtValidation.errors[0] ?? "Fix the SRT validation issues.")
+          }
         />
 
         <section className="border-t border-[#e1e4e7] pt-5 dark:border-[#2b2e33]">
@@ -464,8 +479,8 @@ export function CaptionMakerApp() {
             Caption Maker turns spoken audio into editable subtitle files and
             styled, transparent video captions. Upload an MP3, WAV, or M4A
             recording and transcribe it in your browser without sending audio
-            to a server. Review and export word-level captions as an SRT file.
-            Video rendering is not connected yet.
+            to a server. Review and export word-level captions as an SRT file,
+            then render a transparent WebM video locally with FFmpeg.wasm.
           </p>
           <div className="mt-4 grid gap-4 text-xs leading-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
