@@ -155,6 +155,13 @@ export function useVideoRenderer(
         reject(new Error("The renderer was unmounted."));
       }
       pendingRef.current.clear();
+      const result = resultRef.current;
+      if (result) {
+        URL.revokeObjectURL(result.url);
+        if (result.posterUrl) {
+          URL.revokeObjectURL(result.posterUrl);
+        }
+      }
     },
     [],
   );
@@ -308,6 +315,13 @@ export function useVideoRenderer(
     renderingRef.current = true;
     cancelRequestedRef.current = false;
     setIsCancelling(false);
+    const previousResult = resultRef.current;
+    if (previousResult) {
+      URL.revokeObjectURL(previousResult.url);
+      if (previousResult.posterUrl) {
+        URL.revokeObjectURL(previousResult.posterUrl);
+      }
+    }
     resultRef.current = null;
     startedAtRef.current = performance.now();
     lastProgressRef.current = 0;
@@ -352,6 +366,7 @@ export function useVideoRenderer(
       }
 
       const writtenFiles: string[] = [];
+      let posterBlob: Blob | null = null;
 
       for (let i = 0; i < states.length; i += 1) {
         if (cancelRequestedRef.current) throw new Error("cancelled");
@@ -366,6 +381,9 @@ export function useVideoRenderer(
         });
 
         const blob = await canvasToBlob(canvas);
+        if (posterBlob === null && visualState.activeIndex >= 0) {
+          posterBlob = blob;
+        }
         const bytes = new Uint8Array(await blob.arrayBuffer());
         const fileName = `state_${String(i).padStart(4, "0")}.png`;
         await requestWorker(worker, ++requestIdRef.current, "WRITE_FILE", {
@@ -385,7 +403,8 @@ export function useVideoRenderer(
       }
 
       const imageGenerationMs = performance.now() - imageGenerationStart;
-      const outputFileName = "output.webm";
+      const outputFileName = "output.mov";
+      const posterUrl = posterBlob ? URL.createObjectURL(posterBlob) : null;
 
       const inputArgs: string[] = [];
       for (let i = 0; i < states.length; i += 1) {
@@ -430,18 +449,12 @@ export function useVideoRenderer(
             filterGraph,
             "-map",
             "[outv]",
-            "-pix_fmt",
-            "yuva420p",
             "-c:v",
-            "libvpx",
-            "-auto-alt-ref",
-            "0",
-            "-b:v",
-            "2000k",
-            "-deadline",
-            "good",
-            "-cpu-used",
+            "prores_ks",
+            "-profile:v",
             "4",
+            "-pix_fmt",
+            "yuva444p10le",
             "-r",
             String(settings.frameRate),
             "-y",
@@ -465,12 +478,13 @@ export function useVideoRenderer(
       }
 
       const videoBytes = new Uint8Array(output);
-      const blob = new Blob([videoBytes], { type: "video/webm" });
+      const blob = new Blob([videoBytes], { type: "video/quicktime" });
       const url = URL.createObjectURL(blob);
       const totalMs = performance.now() - startedAt;
       const result: RenderResult = {
         url,
-        fileName: "captions.webm",
+        fileName: "captions.mov",
+        posterUrl,
         stats: {
           width,
           height,

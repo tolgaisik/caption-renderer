@@ -338,24 +338,36 @@ export function RenderingControls({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold">Rendered video</h3>
             <span className="text-[11px] text-[#777c84] dark:text-[#9b9fa7]">
-              WebM · transparent background · no audio
+              ProRes 4444 MOV · transparent background · no audio
             </span>
           </div>
           <div className="checkerboard flex items-center justify-center rounded-md border border-[#e3e5e8] p-3 dark:border-[#34383e]">
-            <video
-              key={renderer.result.url}
-              src={renderer.result.url}
-              controls
-              loop
-              muted
-              playsInline
-              aria-label="Rendered transparent caption video"
-              className="max-h-[360px] w-full rounded-sm"
-              style={{
-                aspectRatio: `${renderer.result.stats.width} / ${renderer.result.stats.height}`,
-              }}
-            />
+            {renderer.result.posterUrl ? (
+              <div
+                role="img"
+                aria-label="Preview of a rendered transparent caption frame"
+                className="rounded-sm bg-[length:contain] bg-center bg-no-repeat"
+                style={{
+                  width: "100%",
+                  maxWidth: `${Math.round(
+                    (360 * renderer.result.stats.width) /
+                      renderer.result.stats.height,
+                  )}px`,
+                  aspectRatio: `${renderer.result.stats.width} / ${renderer.result.stats.height}`,
+                  backgroundImage: `url(${renderer.result.posterUrl})`,
+                }}
+              />
+            ) : (
+              <p className="px-4 py-10 text-center text-xs text-[#858a92] dark:text-[#969ba3]">
+                No preview frame available.
+              </p>
+            )}
           </div>
+          <p className="text-[11px] leading-4 text-[#858a92] dark:text-[#969ba3]">
+            ProRes 4444 MOV files can&apos;t be played in most browsers. The
+            frame above shows the rendered caption over a transparent
+            background — download the MOV to view the full video.
+          </p>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
             {[
               [
@@ -441,7 +453,7 @@ export function RenderingControls({
               variant="primary"
               onClick={onRender}
               disabled={!canRender}
-              title={disabledReason ?? "Render a transparent WebM video"}
+              title={disabledReason ?? "Render a transparent ProRes 4444 MOV"}
             >
               <Film aria-hidden="true" className="size-4" />
               {renderer.stage === "completed" ? "Render again" : "Render video"}
@@ -469,11 +481,11 @@ export function RenderingControls({
         >
           <Info aria-hidden="true" className="size-3.5 shrink-0" />
           {renderer.stage === "completed"
-            ? "Rendering complete. The WebM file keeps a fully transparent background."
+            ? "Rendering complete. The ProRes 4444 MOV file keeps a fully transparent background."
             : renderer.isRendering
               ? "Rendering in your browser. Keep this tab open until it finishes."
               : disabledReason ??
-                "Ready to render a transparent WebM video with FFmpeg.wasm."}
+                "Ready to render a transparent ProRes 4444 MOV with FFmpeg.wasm."}
         </div>
       )}
     </div>

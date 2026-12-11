@@ -10,7 +10,7 @@ export type RenderStage =
 export const renderStageSequence = [
   { id: "loading", label: "Loading FFmpeg" },
   { id: "generating-images", label: "Generating caption images" },
-  { id: "encoding", label: "Encoding WebM" },
+  { id: "encoding", label: "Encoding ProRes 4444" },
   { id: "completed", label: "Completed" },
 ] as const satisfies ReadonlyArray<{ id: RenderStage; label: string }>;
 
@@ -42,5 +42,6 @@ export type RenderResultStats = {
 export type RenderResult = {
   url: string;
   fileName: string;
+  posterUrl: string | null;
   stats: RenderResultStats;
 };

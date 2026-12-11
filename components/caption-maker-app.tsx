@@ -499,8 +499,8 @@ export function CaptionMakerApp() {
             styled, transparent video captions. Upload an MP3, WAV, or M4A
             recording and transcribe it in your browser without sending audio
             to a server. Review and export word-level captions as an SRT file,
-            then render a transparent video locally with FFmpeg.wasm or on a
-            remote server as ProRes 4444 MOV.
+            then render a transparent ProRes 4444 MOV locally with FFmpeg.wasm
+            or on a remote server.
           </p>
           <div className="mt-4 grid gap-4 text-xs leading-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>

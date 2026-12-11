@@ -25,7 +25,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 Caption Maker renders transparent caption videos in two ways:
 
 - **Local rendering** — draws the caption frames in the browser and encodes a
-  transparent WebM with FFmpeg.wasm. No server is required.
+  transparent ProRes 4444 MOV with FFmpeg.wasm. No server is required.
 - **Cloud rendering** — sends the SRT and caption settings to a remote renderer
   API and downloads a transparent ProRes 4444 MOV.
 
