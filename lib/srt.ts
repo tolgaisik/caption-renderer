@@ -241,6 +241,28 @@ function collectWords(result: unknown): RawWord[] {
   return words;
 }
 
+// Whisper's strided chunks can yield overlapping or slightly out-of-order word
+// timestamps, so keep every entry after the previous one before writing SRT.
+function enforceChronologicalOrder(words: RawWord[]) {
+  const minimumDuration = 0.001;
+  let previousEnd = 0;
+
+  for (const word of words) {
+    let start = word.start ?? 0;
+    let end = word.end ?? start + 0.35;
+
+    start = Math.max(start, previousEnd);
+    if (end <= start) {
+      end = start + minimumDuration;
+    }
+    end = Math.max(end, start + minimumDuration);
+
+    word.start = start;
+    word.end = end;
+    previousEnd = end;
+  }
+}
+
 function fillMissingTimestamps(words: RawWord[], audioDuration: number) {
   let index = 0;
   while (index < words.length) {
@@ -291,6 +313,7 @@ export function generateSrtContent(
   if (words.length === 0) return "";
 
   fillMissingTimestamps(words, audioDuration);
+  enforceChronologicalOrder(words);
   return words
     .map((word, index) => {
       const startMilliseconds = Math.round((word.start ?? 0) * 1000);
